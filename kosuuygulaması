@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>10km Koşu Tahminleyicisi</title>
+    <style>
+        body { font-family: sans-serif; background-color: #f4f4f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 420px; }
+        h2 { text-align: center; color: #333; }
+        label { display: block; margin-top: 15px; font-weight: bold; color: #555; }
+        select, input { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ddd; border-radius: 5px; }
+        button { width: 100%; padding: 12px; background-color: #28a745; color: white; border: none; border-radius: 5px; margin-top: 20px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #218838; }
+        .result { margin-top: 20px; text-align: center; font-size: 1.5rem; font-weight: bold; color: #333; }
+        .note { font-size: 0.8rem; color: #777; text-align: center; margin-top: 10px; }
+        .bmi-info { text-align:center; margin-top:10px; font-size:0.95rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>⏱️ 10km &lt; 50dk Hesaplayıcı</h2>
+
+    <label>Boy (metre)</label>
+    <input type="number" id="boy" step="0.01" min="1.00" max="2.50" placeholder="Örn: 1.75">
+
+    <label>Kilo (kg)</label>
+    <input type="number" id="kilo" placeholder="Örn: 70">
+
+    <div class="bmi-info" id="bmiGoster"></div>
+
+    <label>Spor Geçmişi</label>
+    <select id="yil">
+        <option value="33">1 yıldan az</option>
+        <option value="44">1-3 yıl arası</option>
+        <option value="50">3-5 yıl arası</option>
+        <option value="70">5 yıl ve üzeri</option>
+    </select>
+
+    <label>Haftalık Koşu Hacmi</label>
+    <select id="hacim">
+        <option value="22">10 km ve altı</option>
+        <option value="45">10-20 km</option>
+        <option value="30">20-30 km</option>
+        <option value="90">31 km ve üstü</option>
+    </select>
+
+    <label>Dinlenik Nabız</label>
+    <select id="nabiz">
+        <option value="100">40 ve altı</option>
+        <option value="75">40-50 arası</option>
+        <option value="44">50-60 arası</option>
+        <option value="33">61 ve üstü</option>
+    </select>
+
+    <label>Yaş Aralığı</label>
+    <select id="yas">
+        <option value="40">18-27</option>
+        <option value="64">28-37</option>
+        <option value="69">38-47</option>
+        <option value="67">48-57</option>
+        <option value="0">58 ve üstü</option>
+    </select>
+
+    <button onclick="hesapla()">İhtimali Hesapla</button>
+
+    <div class="result" id="sonucAlani"></div>
+    <div class="note">Verilen istatistiklere dayalı tahmindir.</div>
+</div>
+
+<script>
+    function hesapla() {
+        var boy = parseFloat(document.getElementById("boy").value);
+
+        if (boy < 1.0 || boy > 2.5) {
+            alert("Boy değeri 1.00 m ile 2.50 m arasında olmalıdır.");
+            return;
+        }
+
+        var kilo = parseFloat(document.getElementById("kilo").value);(document.getElementById("boy").value);
+        var kilo = parseFloat(document.getElementById("kilo").value);
+
+        if (!boy || !kilo) {
+            alert("Lütfen boy ve kilo değerlerini giriniz.");
+            return;
+        }
+
+        // BMI hesaplama
+        var bmi = kilo / (boy * boy);
+        document.getElementById("bmiGoster").innerHTML = "Hesaplanan BMI: <b>" + bmi.toFixed(1) + "</b>";
+
+        // BMI aralığına göre skor
+        var p_bmi = 0;
+        if (bmi <= 25) p_bmi = 56;
+        else if (bmi <= 29.9) p_bmi = 53;
+        else if (bmi <= 39.9) p_bmi = 67;
+        else p_bmi = 40;
+
+        var p_yil = parseInt(document.getElementById("yil").value);
+        var p_hacim = parseInt(document.getElementById("hacim").value);
+        var p_nabiz = parseInt(document.getElementById("nabiz").value);
+        var p_yas = parseInt(document.getElementById("yas").value);
+
+        // Ağırlıklar: Hacim %30, Nabız %25, Yaş %20, Yıl %15, BMI %10
+        var toplamSkor = (p_hacim * 0.30) + 
+                         (p_nabiz * 0.25) + 
+                         (p_yas * 0.20) + 
+                         (p_yil * 0.15) + 
+                         (p_bmi * 0.10);
+
+        var sonucDiv = document.getElementById("sonucAlani");
+        sonucDiv.innerHTML = "İhtimal: %" + toplamSkor.toFixed(1);
+        
+        if(toplamSkor > 70) {
+            sonucDiv.style.color = "green";
+        } else if (toplamSkor < 40) {
+            sonucDiv.style.color = "red";
+        } else {
+            sonucDiv.style.color = "#333";
+        }
+    }
+</script>
+
+</body>
+</html>
